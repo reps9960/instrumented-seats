@@ -1,0 +1,120 @@
+{
+  "rooms": {
+    "canopy": {
+      "name": "Canopy",
+      "sx": 10,
+      "sy": 4,
+      "sz": 10,
+      "ox": 0,
+      "oy": 0,
+      "oz": -16,
+      "exits": {
+        "south": "agora"
+      }
+    },
+    "agora": {
+      "name": "Agora",
+      "sx": 12,
+      "sy": 5,
+      "sz": 12,
+      "ox": 0,
+      "oy": 0,
+      "oz": 0,
+      "exits": {
+        "north": "canopy",
+        "east": "studio",
+        "south": "spine"
+      }
+    },
+    "studio": {
+      "name": "Studio",
+      "sx": 8,
+      "sy": 4,
+      "sz": 8,
+      "ox": 16,
+      "oy": 0,
+      "oz": 0,
+      "exits": {
+        "west": "agora"
+      }
+    },
+    "spine": {
+      "name": "Spine",
+      "sx": 8,
+      "sy": 4,
+      "sz": 16,
+      "ox": 0,
+      "oy": 0,
+      "oz": 16,
+      "exits": {
+        "north": "agora",
+        "south": "wet3"
+      }
+    },
+    "wet3": {
+      "name": "Wet Level 3",
+      "sx": 10,
+      "sy": 3,
+      "sz": 8,
+      "ox": 0,
+      "oy": -2,
+      "oz": 28,
+      "exits": {
+        "north": "spine",
+        "down": "wet4"
+      }
+    },
+    "wet4": {
+      "name": "Wet Level 4",
+      "sx": 10,
+      "sy": 3,
+      "sz": 8,
+      "ox": 0,
+      "oy": -6,
+      "oz": 28,
+      "exits": {
+        "up": "wet3",
+        "east": "coldstore"
+      }
+    },
+    "coldstore": {
+      "name": "Cold Store",
+      "sx": 8,
+      "sy": 4,
+      "sz": 8,
+      "ox": 16,
+      "oy": -6,
+      "oz": 28,
+      "exits": {
+        "west": "wet4"
+      }
+    }
+  },
+  "avatars": {
+    "jaden": {
+      "room": "agora",
+      "worn": false,
+      "x": 0,
+      "y": 0.8,
+      "z": 0,
+      "yaw": 0
+    },
+    "brys": {
+      "room": "agora",
+      "worn": false,
+      "x": 1,
+      "y": 0.8,
+      "z": 0,
+      "yaw": 0
+    },
+    "sage": {
+      "room": "agora",
+      "worn": false,
+      "x": -1,
+      "y": 0.8,
+      "z": 0,
+      "yaw": 0
+    }
+  },
+  "log": []
+}

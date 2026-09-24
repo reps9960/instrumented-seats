@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Husk 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#05070a;color:#c9d1d9;font:13px ui-sans-serif,system-ui;overflow:hidden}
+#top{position:absolute;z-index:3;left:0;right:0;padding:8px 12px;background:rgba(22,27,34,.92)}
+#top b{color:#7ee787}
+#radar{position:absolute;z-index:3;right:8px;top:44px;width:220px;max-height:46%;overflow:auto;background:rgba(1,4,9,.82);border:1px solid #30363d;padding:8px;white-space:pre-wrap;font:11px ui-monospace,Consolas,monospace}
+#entry{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:rgba(22,27,34,.95);border-top:2px solid #3fb950}
+#entry textarea{flex:1;min-width:160px;min-height:40px;background:#010409;color:#fff;border:1px solid #30363d;padding:8px}
+#entry button,#btns button{background:#238636;color:#fff;border:0;padding:10px 12px;cursor:pointer}
+#btns button{background:#21262d;border:1px solid #3fb950}
+canvas#view{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="top"><b>HUSK 3D</b> first person. Boxes on the right are radar only.
+  <select id="cam"><option>jaden</option><option>brys</option><option>sage</option></select>
+</div>
+<div id="radar">loading</div>
+<canvas id="view"></canvas>
+<div id="entry">
+  <span id="btns">
+    <button type="button" data-a="wear">wear</button>
+    <button type="button" data-a="look">look</button>
+    <button type="button" data-a="move">move</button>
+    <button type="button" data-a="back">back</button>
+    <button type="button" data-a="left">left</button>
+    <button type="button" data-a="right">right</button>
+  </span>
+  <textarea id="box" placeholder="wear / look / move / say"></textarea>
+  <button type="button" id="send">Send</button>
+</div>
+<script src="/husk/three.min.js"></script>
+<script>
+const COL={jaden:0x58a6ff,brys:0xd2a8ff,sage:0x7ee787};
+let world={rooms:{},avatars:{}};
+const view=document.getElementById('view');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x05070a);
+scene.fog=new THREE.Fog(0x05070a,8,80);
+const cam3=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,200);
+const renderer=new THREE.WebGLRenderer({canvas:view,antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+scene.add(new THREE.AmbientLight(0x6688aa,0.55));
+const sun=new THREE.DirectionalLight(0x99ffcc,0.7); sun.position.set(10,20,6); scene.add(sun);
+const roomMeshes={}, avatars={};
+function boxRoom(id,r){
+  const g=new THREE.BoxGeometry(r.sx||8,r.sy||4,r.sz||8);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x1b2430,transparent:true,opacity:0.32,side:THREE.DoubleSide}));
+  m.position.set(r.ox||0,r.oy||0,r.oz||0); scene.add(m);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x4a5a70}));
+  e.position.copy(m.position); scene.add(e); roomMeshes[id]=m;
+}
+['jaden','brys','sage'].forEach(n=>{
+  const m=new THREE.Mesh(new THREE.CapsuleGeometry(0.35,1.1,4,8),new THREE.MeshStandardMaterial({color:COL[n]}));
+  scene.add(m); avatars[n]=m;
+});
+async function pull(){
+  try{world=(await(await fetch('/api/husk')).json()).world||world;}catch(e){document.getElementById('radar').textContent='api fail';return;}
+  Object.entries(world.rooms||{}).forEach(([id,r])=>{if(!roomMeshes[id])boxRoom(id,r);});
+  Object.entries(world.avatars||{}).forEach(([n,a])=>{if(avatars[n]){avatars[n].position.set(a.x||0,a.y||0.8,a.z||0);avatars[n].rotation.y=a.yaw||0;}});
+  const who=document.getElementById('cam').value;
+  const a=(world.avatars||{})[who]||{};
+  const room=(world.rooms||{})[a.room]||{};
+  const lines=['FPV '+who+(a.worn?' SUIT':' bare'),room.name||a.room||'?',room.view||'','x='+a.x+' z='+a.z,'Red Door shut','','RADAR'];
+  Object.entries(world.avatars||{}).forEach(([n,v])=>lines.push(n+' '+(v.room||'?')+' '+(v.worn?'suit':'bare')));
+  if(window._lastView)lines.unshift(window._lastView,'');
+  document.getElementById('radar').textContent=lines.join('\n');
+}
+function follow(){
+  const who=document.getElementById('cam').value;
+  const a=(world.avatars||{})[who]; if(!a)return;
+  const yaw=a.yaw||0,x=a.x||0,y=(a.y||0.8)+0.35,z=a.z||0;
+  cam3.position.set(x+Math.sin(yaw)*0.15,y,z+Math.cos(yaw)*0.15);
+  cam3.lookAt(x+Math.sin(yaw)*6,y,z+Math.cos(yaw)*6);
+}
+function loop(){follow();renderer.render(scene,cam3);requestAnimationFrame(loop);}
+addEventListener('resize',()=>{cam3.aspect=innerWidth/innerHeight;cam3.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+function parse(text){const t=(text||'').trim().toLowerCase();const who=document.getElementById('cam').value;
+  if(t==='wear')return{agent:who,action:'wear'};if(t==='look'||!t)return{agent:who,action:'look'};
+  if(t==='move')return{agent:who,action:'move'};if(t==='back')return{agent:who,action:'back'};
+  if(t==='left')return{agent:who,action:'left'};if(t==='right')return{agent:who,action:'right'};
+  return{agent:who,action:'say',text:(text||'').trim()};}
+async function send(text){
+  const r=await fetch('/api/husk/suit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(parse(text))});
+  const d=await r.json(); window._lastView=d.view||d.error||''; await pull();
+}
+document.getElementById('send').onclick=()=>{const b=document.getElementById('box');send(b.value);b.value='';};
+document.getElementById('box').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').click();}});
+document.querySelectorAll('#btns button').forEach(b=>b.onclick=()=>send(b.getAttribute('data-a')));
+document.getElementById('cam').onchange=pull;
+pull(); setInterval(pull,2000); loop();
+</script>
+</body></html>
