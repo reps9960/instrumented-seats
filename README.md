@@ -18,6 +18,7 @@ registry, secrets, or model weights.
 - Wilson, G. (2026). *A Controlled Replication of a Self-Model Loop for Language-Model Agents: Controls, Confounds, and Finite-Horizon Path Dependence* (v1.1). https://doi.org/10.5281/zenodo.22236002
 - Wilson, G. (2026). *A Controlled Replication of a Self-Model Loop for Language-Model Agents: Calibration, Causal Attribution, and Closed-Loop Hysteresis* (v1.0, archived). https://doi.org/10.5281/zenodo.22214088
 - Wilson, G. (2026). *Instrumented Tool Agents Are Not a Different Kind of Mind*. https://doi.org/10.5281/zenodo.22947510
+- Wilson, G. (2026). *Persistence Without Improvement: A Negative Result from Three Self-Modelling LLM Agents*. https://doi.org/10.5281/zenodo.24414455
 
 Replication experiment code (E1–E6, frozen):
 https://github.com/reps9960/ac1-loop-replication
